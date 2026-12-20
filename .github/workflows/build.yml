@@ -1,0 +1,49 @@
+
+name: Build Haftmyar
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+
+      - name: Prepare project
+        run: |
+          mkdir -p lib
+          if [ -f main.dart ]; then
+            mv main.dart lib/main.dart
+          fi
+          flutter create --platforms=android,web --org ir.haftmyar .
+          flutter pub get
+
+      - name: Build Android APK
+        run: flutter build apk --release
+
+      - name: Build Web
+        run: flutter build web --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Haftmyar-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Save Web
+        uses: actions/upload-artifact@v4
+        with:
+          name: Haftmyar-Web
+          path: build/web/
